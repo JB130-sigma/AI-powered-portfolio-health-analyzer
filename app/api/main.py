@@ -16,7 +16,7 @@ from config import CORS_ORIGINS
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="AI-Based Mutual Fund Portfolio Health Analyzer API",
+        title="Portfolio healthAnalyzer API",
         version="1.0.0",
         description="Financial data, portfolio accounting, risk analytics, health scoring, and grounded AI advisory API.",
     )

@@ -38,7 +38,7 @@ export default function AuthView({ onAuthenticated }) {
             <Activity className="w-5 h-5 text-emerald-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">FundPulse AI</h1>
+            <h1 className="text-xl font-bold text-white">Portfolio healthAnalyzer</h1>
             <p className="text-xs text-slate-400">Mutual Fund Portfolio Health Analyzer</p>
           </div>
         </div>

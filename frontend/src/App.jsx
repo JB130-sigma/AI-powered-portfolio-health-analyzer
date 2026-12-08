@@ -139,7 +139,7 @@ export default function App() {
   if (booting) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
-        <LoadingPanel message="Loading FundPulse AI..." />
+        <LoadingPanel message="Loading Portfolio healthAnalyzer..." />
       </div>
     );
   }
@@ -164,8 +164,8 @@ export default function App() {
               <Activity className="w-4 h-4 text-emerald-400" />
             </div>
             <div>
-              <div className="text-sm font-bold text-white">FundPulse AI</div>
-              <div className="text-[11px] text-slate-400">Portfolio Analyzer</div>
+              <div className="text-sm font-bold text-white">Portfolio healthAnalyzer</div>
+              <div className="text-[11px] text-slate-400">Mutual Fund AI</div>
             </div>
           </div>
           <button

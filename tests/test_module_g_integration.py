@@ -35,4 +35,4 @@ def test_dashboard_and_openapi_integration():
     # Verify built frontend SPA is served at root
     root_resp = client.get("/")
     assert root_resp.status_code == 200
-    assert "FundPulse AI" in root_resp.text
+    assert "Portfolio healthAnalyzer" in root_resp.text
