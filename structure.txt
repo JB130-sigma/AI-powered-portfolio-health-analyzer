@@ -1,0 +1,28 @@
+nav-etl-system/
+│
+├── app/
+│   ├── database/
+│   │   ├── connection.py
+│   │   └── schema.sql
+│   │
+│   ├── downloader/
+|   |   └── downloader.py
+│   ├── parser/
+|   |   └── txt_parser.py
+│   ├── validator/
+│   ├── loader/
+│   ├── scheduler/
+│   └── utils/
+│
+├── data/
+│   ├── raw/
+|   ├── temp/
+│   └── archive/
+│
+├── logs/
+│
+├── .env
+├── config.py
+├── main.py
+├── requirements.txt
+└── README.md
