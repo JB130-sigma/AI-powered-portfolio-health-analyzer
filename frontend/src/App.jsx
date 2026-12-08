@@ -31,6 +31,7 @@ const NAV_ITEMS = [
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
+  const [authError, setAuthError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
   const [mobileMenu, setMobileMenu] = useState(false);
 
@@ -49,7 +50,23 @@ export default function App() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const tok = getToken();
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const hashToken = hashParams.get('token');
+    if (hashToken) {
+      setToken(hashToken);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+
+    const queryParams = new URLSearchParams(window.location.search);
+    const errParam = queryParams.get('auth_error');
+    if (errParam) {
+      setAuthError(errParam);
+      queryParams.delete('auth_error');
+      const remaining = queryParams.toString();
+      window.history.replaceState(null, '', window.location.pathname + (remaining ? `?${remaining}` : ''));
+    }
+
+    const tok = hashToken || getToken();
     if (!tok) {
       setBooting(false);
       return;
@@ -145,7 +162,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthView onAuthenticated={(u) => setUser(u)} />;
+    return <AuthView onAuthenticated={(u) => setUser(u)} initialError={authError} />;
   }
 
   const activePortfolio = portfolios.find((p) => p.id === selectedId) || null;
@@ -231,16 +248,26 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800 flex items-center justify-between">
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-white truncate">{user.full_name}</div>
-            <div className="text-[11px] text-slate-400 truncate">{user.risk_profile}</div>
+        <div className="p-4 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {user.avatar_url && (
+              <img
+                src={user.avatar_url}
+                alt={user.full_name}
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 rounded-full border border-slate-700 shrink-0"
+              />
+            )}
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-white truncate">{user.full_name}</div>
+              <div className="text-[11px] text-slate-400 truncate">{user.risk_profile}</div>
+            </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             title="Sign out"
-            className="text-slate-400 hover:text-rose-400 p-1.5 cursor-pointer"
+            className="text-slate-400 hover:text-rose-400 p-1.5 cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>

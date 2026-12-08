@@ -31,3 +31,11 @@ CORS_ORIGINS = [
 # AI Advisor (Ollama) configuration
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3:latest")
+
+# Google OAuth 2.0 / Identity Services configuration
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_REDIRECT_URI = os.getenv(
+    "GOOGLE_REDIRECT_URI", "http://127.0.0.1:8000/api/v1/auth/google/callback"
+).strip()
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:8000").strip().rstrip("/")

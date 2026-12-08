@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import secrets
 import bcrypt
 import jwt
 from fastapi import Depends
@@ -16,7 +17,9 @@ def hash_password(password: str) -> str:
     return hashed.decode("utf-8")
 
 
-def verify_password(password: str, password_hash: str) -> bool:
+def verify_password(password: str, password_hash: str | None) -> bool:
+    if not password_hash:
+        return False
     try:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
     except ValueError:
@@ -32,6 +35,28 @@ def create_access_token(user_id: int, email: str) -> str:
         "exp": now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     }
     return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
+
+
+def create_oauth_state_token(redirect_after: str | None = None) -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "purpose": "google_oauth_state",
+        "nonce": secrets.token_urlsafe(16),
+        "redirect_after": redirect_after or "",
+        "iat": now,
+        "exp": now + timedelta(minutes=10),
+    }
+    return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
+
+
+def verify_oauth_state_token(state: str) -> dict:
+    try:
+        payload = jwt.decode(state, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+    except jwt.InvalidTokenError as exc:
+        raise UnauthorizedError("Invalid or expired OAuth state parameter") from exc
+    if payload.get("purpose") != "google_oauth_state":
+        raise UnauthorizedError("Invalid OAuth state purpose")
+    return payload
 
 
 def decode_access_token(token: str) -> dict:
@@ -59,7 +84,7 @@ def get_current_user(
     try:
         cur.execute(
             """
-            SELECT id, email, full_name, risk_profile, is_active, created_at
+            SELECT id, email, full_name, risk_profile, auth_provider, avatar_url, is_active, created_at
             FROM users
             WHERE id = %s;
             """,
@@ -68,15 +93,17 @@ def get_current_user(
         row = cur.fetchone()
         if not row:
             raise UnauthorizedError("User not found")
-        if not row[4]:
+        if not row[6]:
             raise UnauthorizedError("User account is inactive")
         return {
             "id": row[0],
             "email": row[1],
             "full_name": row[2],
             "risk_profile": row[3],
-            "is_active": row[4],
-            "created_at": row[5],
+            "auth_provider": row[4],
+            "avatar_url": row[5],
+            "is_active": row[6],
+            "created_at": row[7],
         }
     finally:
         cur.close()

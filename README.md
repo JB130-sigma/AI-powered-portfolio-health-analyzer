@@ -51,6 +51,12 @@ DB_PASSWORD=your_password
 JWT_SECRET_KEY=replace-with-a-strong-random-secret
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=llama3:latest
+
+# Google OAuth 2.0 ("Continue with Google")
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/api/v1/auth/google/callback
+FRONTEND_URL=http://127.0.0.1:8000
 ```
 
 ### 2. Backend Setup & Database Migrations
