@@ -44,10 +44,11 @@ def test_google_id_token_flow_creates_and_reuses_user_and_blocks_password_login(
     try:
         with (
             patch("app.auth.service.GOOGLE_CLIENT_ID", "test-client-id"),
-            patch("app.auth.service.google_id_token.verify_oauth2_token", return_value=fake_claims),
+            patch("app.auth.service.google_id_token.verify_oauth2_token", return_value=fake_claims) as mock_verify,
         ):
             resp1 = client.post("/api/v1/auth/google", json={"credential": "x" * 30})
             assert resp1.status_code == 200, resp1.text
+            assert mock_verify.call_args.kwargs.get("clock_skew_in_seconds") == 60
             d1 = resp1.json()
             assert d1["user"]["email"] == email
             assert d1["user"]["auth_provider"] == "GOOGLE"

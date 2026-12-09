@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, Query
 
 from app.auth.security import get_current_user
 from app.database.connection import get_connection
-from main import run_etl
+from app.scheduler.daily_sync import is_etl_running, trigger_etl_safe
+from config import AUTO_ETL_ENABLED, ETL_POLL_INTERVAL_MINUTES
 
 router = APIRouter(prefix="/etl", tags=["ETL Pipeline"])
 
@@ -58,6 +59,9 @@ def etl_status():
             "distinct_nav_dates": distinct_dates,
             "discrepancy_count": discrepancy_count,
             "rejected_count": rejected_count,
+            "auto_etl_enabled": AUTO_ETL_ENABLED,
+            "poll_interval_minutes": ETL_POLL_INTERVAL_MINUTES,
+            "is_syncing": is_etl_running(),
             "recent_runs": recent_runs,
         }
     finally:
@@ -70,7 +74,7 @@ def trigger_etl(
     force: bool = Query(default=False),
     _current_user: dict = Depends(get_current_user),
 ):
-    result = run_etl(force=force)
+    result = trigger_etl_safe(force=force)
     if result is None:
         return {"status": "SKIPPED", "message": "Today's import already completed"}
     return {"status": "SUCCESS", "result": result}

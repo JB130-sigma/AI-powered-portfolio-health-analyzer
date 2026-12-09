@@ -6,6 +6,7 @@ from unittest.mock import patch
 from app.database.connection import get_connection
 from app.loader.loader import detect_missing_navs, load_nav_history
 from app.parser.txt_parser import parse_nav_file
+from app.scheduler.recovery import needs_nav_sync
 from app.validator.validator import validate_records
 from main import process_nav_file
 
@@ -135,3 +136,7 @@ def test_detect_missing_navs_returns_structured_summary():
     result = detect_missing_navs(date(2026, 9, 11), limit=5)
     assert "missing_count" in result
     assert isinstance(result["sample"], list)
+
+
+def test_needs_nav_sync_returns_boolean():
+    assert isinstance(needs_nav_sync(cooldown_minutes=60), bool)

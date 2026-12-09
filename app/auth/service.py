@@ -100,6 +100,7 @@ def verify_google_id_token(credential: str) -> dict:
             credential,
             google_requests.Request(),
             GOOGLE_CLIENT_ID,
+            clock_skew_in_seconds=60,
         )
     except Exception as exc:
         raise UnauthorizedError(f"Invalid Google credential: {exc}") from exc

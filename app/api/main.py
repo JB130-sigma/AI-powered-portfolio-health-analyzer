@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,8 +11,18 @@ from app.auth.router import router as auth_router
 from app.etl.router import router as etl_router
 from app.portfolio.router import router as portfolio_router
 from app.reports.router import router as reports_router
+from app.scheduler.daily_sync import start_daily_nav_scheduler, stop_daily_nav_scheduler
 from app.schemes.router import router as schemes_router
 from config import CORS_ORIGINS
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    start_daily_nav_scheduler()
+    try:
+        yield
+    finally:
+        stop_daily_nav_scheduler()
 
 
 def create_app() -> FastAPI:
@@ -19,6 +30,7 @@ def create_app() -> FastAPI:
         title="Portfolio healthAnalyzer API",
         version="1.0.0",
         description="Financial data, portfolio accounting, risk analytics, health scoring, and grounded AI advisory API.",
+        lifespan=lifespan,
     )
 
     app.add_middleware(

@@ -276,9 +276,20 @@ export default function ReportsSettingsTab({
               Sync Latest AMFI NAVs
             </button>
           </div>
-          <div className="text-xs text-slate-400">
-            Discrepancies logged (immutable history preserved): {etlStatus.discrepancy_count} · Quarantined/Rejected:{' '}
-            {etlStatus.rejected_count}
+          <div className="text-xs text-slate-400 space-y-1">
+            <div>
+              Auto Daily NAV Sync:{' '}
+              <span className={etlStatus.auto_etl_enabled ? 'text-emerald-400 font-medium' : 'text-slate-300'}>
+                {etlStatus.auto_etl_enabled
+                  ? `Enabled (checks every ${etlStatus.poll_interval_minutes} min while server runs)`
+                  : 'Disabled'}
+              </span>
+              {etlStatus.is_syncing && <span className="ml-2 text-amber-300">(Syncing now...)</span>}
+            </div>
+            <div>
+              Discrepancies logged (immutable history preserved): {etlStatus.discrepancy_count} · Quarantined/Rejected:{' '}
+              {etlStatus.rejected_count}
+            </div>
           </div>
         </div>
       )}

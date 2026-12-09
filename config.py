@@ -16,6 +16,10 @@ AMFI_URL = os.getenv("AMFI_URL", "https://www.amfiindia.com/spages/NAVAll.txt")
 RAW_FOLDER = os.getenv("RAW_FOLDER", "data/raw")
 ARCHIVE_FOLDER = os.getenv("ARCHIVE_FOLDER", "data/archive")
 
+# Automated Daily NAV ETL scheduler configuration
+AUTO_ETL_ENABLED = os.getenv("AUTO_ETL_ENABLED", "true").strip().lower() in ("1", "true", "yes")
+ETL_POLL_INTERVAL_MINUTES = max(5, int(os.getenv("ETL_POLL_INTERVAL_MINUTES", "60")))
+
 # Security & API configuration
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-insecure-change-me-in-production")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")

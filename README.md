@@ -51,6 +51,8 @@ DB_PASSWORD=your_password
 JWT_SECRET_KEY=replace-with-a-strong-random-secret
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=llama3:latest
+AUTO_ETL_ENABLED=true
+ETL_POLL_INTERVAL_MINUTES=60
 
 # Google OAuth 2.0 ("Continue with Google")
 GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
